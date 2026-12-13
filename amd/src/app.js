@@ -75,7 +75,7 @@ define("mod_fredkitouring/app", ["core/ajax", "core/notification", "core/str"], 
         Object.keys(vars).forEach(function(k) {
             var v = String(vars[k] || "").trim();
             // Only plain values: colours, font names, sizes.
-            if (v && v !== "rgba(0, 0, 0, 0)" && v !== "transparent" && /^[\w\s,."'#%()\-]+$/.test(v)) {
+            if (v && v !== "rgba(0, 0, 0, 0)" && v !== "transparent" && /^[\w\s,."'#%()-]+$/.test(v)) {
                 out.push(k + ":" + v);
             }
         });
@@ -99,7 +99,7 @@ define("mod_fredkitouring/app", ["core/ajax", "core/notification", "core/str"], 
      */
     var compose = function(doc, who, pictures) {
         var meScript = "<script>window.TOURING_ME=" + JSON.stringify(who).replace(/</g, "\\u003c") +
-            ";window.TOURING_IMAGES=" + JSON.stringify(pictures || {}).replace(/</g, "\\u003c") + ";<\/script>";
+            ";window.TOURING_IMAGES=" + JSON.stringify(pictures || {}).replace(/</g, "\\u003c") + ";<" + "/script>";
         var style = '<style id="touring-theme">' + theme() + "</style>";
         var head = doc.search(/<head[^>]*>/i);
         if (head >= 0) {
@@ -124,6 +124,106 @@ define("mod_fredkitouring/app", ["core/ajax", "core/notification", "core/str"], 
         }
     };
 
+    var copy = function(value) {
+        return JSON.parse(JSON.stringify(value === undefined ? null : value));
+    };
+
+    /**
+     * Answers in a preview: everything stays in memory, nothing is stored.
+     *
+     * @param {Object} f Frame record.
+     * @param {String} type Message type.
+     * @param {*} data Message data.
+     * @return {Promise}
+     */
+    var answerPreview = function(f, type, data) {
+        var mem = f.memory;
+        var key = String(Number(data && data.id) || 0);
+        switch (type) {
+            case "load":
+                return Promise.resolve(mem.own);
+            case "save":
+                mem.own = copy(data);
+                return Promise.resolve(true);
+            case "list":
+                return Promise.resolve(copy(mem.entries));
+            case "add":
+                var entry = {id: ++mem.next, data: copy(data), name: me.name, mine: true,
+                    time: Math.floor(Date.now() / 1000)};
+                mem.entries.push(entry);
+                return Promise.resolve(entry);
+            case "remove":
+                mem.entries = mem.entries.filter(function(e) {
+                    return e.id !== Number(data);
+                });
+                return Promise.resolve(true);
+            case "forme":
+                return Promise.resolve(null);
+            case "personload":
+                return Promise.resolve(mem.persons[key] === undefined ? null : copy(mem.persons[key]));
+            case "personsave":
+                mem.persons[key] = copy(data ? data.data : null);
+                return Promise.resolve(true);
+            case "personall":
+                return Promise.resolve(copy(mem.persons));
+            case "grade":
+                return Promise.resolve(true);
+            default:
+                return Promise.reject(new Error("Unknown request"));
+        }
+    };
+
+    /**
+     * Requests of trainers for one person or all persons.
+     *
+     * @param {Object} f Frame record.
+     * @param {String} type Message type.
+     * @param {*} data Message data.
+     * @return {Promise}
+     */
+    var answerTrainer = function(f, type, data) {
+        if (!f.canmanage) {
+            return Promise.reject(new Error("Only trainers can do this"));
+        }
+        var payload = "";
+        if (type === "personsave") {
+            payload = JSON.stringify(data.data === undefined ? null : data.data);
+            if (payload.length > 61440) {
+                return Promise.reject(new Error("Too much data"));
+            }
+        } else if (type === "grade") {
+            payload = gradeValue(data);
+        }
+        return call("mod_fredkitouring_data", {cmid: f.cmid, action: type, value: payload,
+            userid: Number(data && data.id) || 0}).then(function(r) {
+            return parse(r.result);
+        });
+    };
+
+    var gradeValue = function(data) {
+        return JSON.stringify({points: data && data.points !== undefined ? data.points : null, max: data && data.max || 0});
+    };
+
+    /**
+     * Own data of the person: saving is collected and sent a little later.
+     *
+     * @param {Object} f Frame record.
+     * @param {*} data Data to save.
+     * @return {Promise}
+     */
+    var saveOwn = function(f, data) {
+        var json = JSON.stringify(data === undefined ? null : data);
+        if (json.length > 61440) {
+            return Promise.reject(new Error("Too much data"));
+        }
+        f.pending = json;
+        window.clearTimeout(f.timer);
+        f.timer = window.setTimeout(function() {
+            flush(f);
+        }, 250);
+        return Promise.resolve(true);
+    };
+
     /**
      * Answers for a frame: on the course page through Moodle, in a preview only in memory.
      *
@@ -134,113 +234,37 @@ define("mod_fredkitouring/app", ["core/ajax", "core/notification", "core/str"], 
      */
     var answer = function(f, type, data) {
         if (type === "people") {
-            if (f.preview) {
-                return f.courseid ? call("mod_fredkitouring_people", {courseid: f.courseid}).then(function(r) {
-                    return parse(r.result) || [];
-                }) : Promise.resolve([]);
-            }
-            return call("mod_fredkitouring_data", {cmid: f.cmid, action: "people", value: ""}).then(function(r) {
+            var people = f.preview
+                ? (f.courseid ? call("mod_fredkitouring_people", {courseid: f.courseid}) : Promise.resolve({result: "[]"}))
+                : call("mod_fredkitouring_data", {cmid: f.cmid, action: "people", value: ""});
+            return people.then(function(r) {
                 return parse(r.result) || [];
             });
         }
         if (f.preview) {
-            var mem = f.memory;
-            if (type === "load") {
-                return Promise.resolve(mem.own);
-            }
-            if (type === "save") {
-                mem.own = data === undefined ? null : JSON.parse(JSON.stringify(data));
-                return Promise.resolve(true);
-            }
-            if (type === "list") {
-                return Promise.resolve(JSON.parse(JSON.stringify(mem.entries)));
-            }
-            if (type === "add") {
-                var entry = {id: ++mem.next, data: JSON.parse(JSON.stringify(data === undefined ? null : data)),
-                    name: me.name, mine: true, time: Math.floor(Date.now() / 1000)};
-                mem.entries.push(entry);
-                return Promise.resolve(entry);
-            }
-            if (type === "remove") {
-                mem.entries = mem.entries.filter(function(e) {
-                    return e.id !== Number(data);
-                });
-                return Promise.resolve(true);
-            }
-            if (type === "forme") {
-                return Promise.resolve(null);
-            }
-            if (type === "personload") {
-                var key = String(Number(data && data.id) || 0);
-                return Promise.resolve(mem.persons[key] === undefined ? null : JSON.parse(JSON.stringify(mem.persons[key])));
-            }
-            if (type === "personsave") {
-                mem.persons[String(Number(data && data.id) || 0)] = JSON.parse(JSON.stringify(
-                    data && data.data !== undefined ? data.data : null));
-                return Promise.resolve(true);
-            }
-            if (type === "personall") {
-                return Promise.resolve(JSON.parse(JSON.stringify(mem.persons)));
-            }
-            if (type === "grade") {
-                return Promise.resolve(true);
-            }
-            return Promise.reject(new Error("Unknown request"));
+            return answerPreview(f, type, data);
         }
-        var trainer = ["personload", "personsave", "personall"].indexOf(type) >= 0 ||
-            (type === "grade" && data && Number(data.id) > 0);
-        if (trainer) {
-            if (!f.canmanage) {
-                return Promise.reject(new Error("Only trainers can do this"));
-            }
-            var person = Number(data && data.id) || 0;
-            var payload = "";
-            if (type === "personsave") {
-                payload = JSON.stringify(data.data === undefined ? null : data.data);
-                if (payload.length > 61440) {
-                    return Promise.reject(new Error("Too much data"));
-                }
-            } else if (type === "grade") {
-                payload = JSON.stringify({points: data.points === undefined ? null : data.points, max: data.max || 0});
-            }
-            return call("mod_fredkitouring_data", {cmid: f.cmid, action: type, value: payload, userid: person})
-                .then(function(r) {
-                    return parse(r.result);
-                });
+        if (["personload", "personsave", "personall"].indexOf(type) >= 0 ||
+                (type === "grade" && data && Number(data.id) > 0)) {
+            return answerTrainer(f, type, data);
         }
         if (!f.canplay && type !== "list") {
             return Promise.resolve(type === "load" || type === "forme" ? null : false);
         }
-        if (type === "grade") {
-            return flush(f).then(function() {
-                return call("mod_fredkitouring_data", {cmid: f.cmid, action: "grade", userid: 0,
-                    value: JSON.stringify({points: data && data.points !== undefined ? data.points : null,
-                        max: data && data.max || 0})});
-            }).then(function(r) {
-                return parse(r.result);
-            });
-        }
         if (type === "save") {
-            var json = JSON.stringify(data === undefined ? null : data);
-            if (json.length > 61440) {
-                return Promise.reject(new Error("Too much data"));
-            }
-            f.pending = json;
-            window.clearTimeout(f.timer);
-            f.timer = window.setTimeout(function() {
-                flush(f);
-            }, 250);
-            return Promise.resolve(true);
+            return saveOwn(f, data);
         }
         var value = "";
         if (type === "add") {
             value = JSON.stringify(data === undefined ? null : data);
         } else if (type === "remove") {
             value = String(Number(data) || 0);
+        } else if (type === "grade") {
+            value = gradeValue(data);
         }
         var run = type === "list" ? Promise.resolve() : flush(f);
         return run.then(function() {
-            return call("mod_fredkitouring_data", {cmid: f.cmid, action: type, value: value});
+            return call("mod_fredkitouring_data", {cmid: f.cmid, action: type, value: value, userid: 0});
         }).then(function(r) {
             return parse(r.result);
         });

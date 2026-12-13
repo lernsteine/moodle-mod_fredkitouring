@@ -222,6 +222,7 @@ class miniapp {
      * @param string $change Change request.
      * @param string $lang Language code.
      * @param string $document Text of an uploaded document, may be empty.
+     * @param array|null $pictures Pictures of the wish, null to keep them as they are.
      * @return string
      */
     public static function change(string $current, string $change, string $lang, string $document = '',
@@ -244,6 +245,7 @@ class miniapp {
      *
      * @param string $current Stored page.
      * @param string[] $errors Error messages.
+     * @param array|null $pictures Pictures of the wish, null to keep them as they are.
      * @return string Repaired page with marker.
      */
     public static function repair(string $current, array $errors, ?array $pictures = null): string {
@@ -274,6 +276,8 @@ class miniapp {
      * @param string $idea Idea.
      * @param string $lang Language code.
      * @param string $document Document text.
+     * @param array $uploaded Pictures the trainer uploaded.
+     * @param bool $draw Whether pictures may be drawn by the image model.
      * @return array
      */
     public static function plan(string $idea, string $lang, string $document = '', array $uploaded = [],
@@ -371,7 +375,7 @@ class miniapp {
             $items = [];
         }
         $items = array_map(function($item) {
-            // Unwrap items like {"vocabulary": {...}}.
+            // Unwrap items that are wrapped in one extra key.
             if (is_array($item) && count($item) === 1) {
                 $inner = reset($item);
                 if (is_array($inner) && array_keys($inner) !== range(0, count($inner) - 1)) {
@@ -489,7 +493,7 @@ class miniapp {
      * @return string
      */
     public static function extract_html(string $text): string {
-        if (preg_match('~```(?:html)?\s*\n(.*?)```~si', $text, $m)) {
+        if (preg_match('~\x60{3}(?:html)?\s*\n(.*?)\x60{3}~si', $text, $m)) {
             $text = $m[1];
         }
         $start = stripos($text, '<!doctype');

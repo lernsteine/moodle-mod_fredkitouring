@@ -173,6 +173,7 @@
     border-radius: 50%;
     animation: fkt-spin .8s linear infinite;
 }
+
 @keyframes fkt-spin {
     to {
         transform: rotate(360deg);
@@ -305,6 +306,7 @@
     outline: 2px dashed var(--bs-primary, var(--primary, #0f6cbf));
     outline-offset: 4px;
 }
+
 @media (prefers-reduced-motion: reduce) {
     .fkt-wish-status.is-busy::before {
         animation: none;

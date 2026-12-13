@@ -173,6 +173,70 @@ class data extends external_api {
     }
 
     /**
+     * Store data or points for one person (insert or update the row).
+     *
+     * @param int $instanceid Instance.
+     * @param int $userid Person.
+     * @param array $fields Fields to set (data, grade).
+     */
+    protected static function store_person(int $instanceid, int $userid, array $fields): void {
+        global $DB, $USER;
+        $record = $DB->get_record('fredkitouring_person', ['fredkitouring' => $instanceid, 'userid' => $userid]);
+        if (!$record) {
+            $record = (object)['fredkitouring' => $instanceid, 'userid' => $userid, 'data' => null, 'grade' => null];
+        }
+        foreach ($fields as $key => $val) {
+            $record->$key = $val;
+        }
+        $record->authorid = (int)$USER->id;
+        $record->timemodified = time();
+        if (!empty($record->id)) {
+            $DB->update_record('fredkitouring_person', $record);
+        } else {
+            $DB->insert_record('fredkitouring_person', $record);
+        }
+    }
+
+    /**
+     * Points for the gradebook. The page reports points and its own maximum; the gradebook gets the same share of
+     * the maximum grade of the activity. Null points remove the grade.
+     *
+     * @param \stdClass $cm Course module.
+     * @param int $userid Person.
+     * @param string $value JSON {points, max}.
+     * @param bool $bytrainer Whether a trainer grades someone.
+     * @return bool False if the activity has no grade or participants may not report their own points.
+     */
+    protected static function grade(\stdClass $cm, int $userid, string $value, bool $bytrainer): bool {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/mod/fredkitouring/lib.php');
+        $instance = $DB->get_record('fredkitouring', ['id' => $cm->instance], '*', MUST_EXIST);
+        if ((int)$instance->grade <= 0) {
+            return false;
+        }
+        if (
+            !$bytrainer && empty($instance->gradeself)
+            && !has_capability('mod/fredkitouring:manage', \context_module::instance($cm->id))
+        ) {
+            return false;
+        }
+        $given = json_decode(self::check_json($value, 200), true);
+        $points = is_array($given) ? ($given['points'] ?? null) : $given;
+        $grade = null;
+        if ($points !== null) {
+            if (!is_numeric($points)) {
+                throw new \invalid_parameter_exception('Points must be a number.');
+            }
+            $max = is_array($given) && is_numeric($given['max'] ?? null) && $given['max'] > 0
+                ? (float)$given['max'] : (float)$instance->grade;
+            $grade = round(max(0, min(1, (float)$points / $max)) * (int)$instance->grade, 5);
+        }
+        self::store_person((int)$instance->id, $userid, ['grade' => $grade]);
+        fredkitouring_update_grades($instance, $userid);
+        return true;
+    }
+
+    /**
      * Check that a value is JSON and not too large.
      *
      * @param string $value Value.

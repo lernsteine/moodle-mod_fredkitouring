@@ -208,7 +208,7 @@ function(Ajax, Notification, Str, App) {
                     return r.json();
                 }).then(function(r) {
                     if (r.error || !r.token) {
-                        throw new Error(r.error || "Upload failed");
+                        return Promise.reject(new Error(r.error || "Upload failed"));
                     }
                     entry.loading = false;
                     entry.token = r.token;
