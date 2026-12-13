@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_fredkitouring\external;
 
 use core_external\external_api;
@@ -30,7 +31,6 @@ use core_external\external_value;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class data extends external_api {
-
     /** @var int Largest own data in bytes. */
     const MAXOWN = 61440;
 
@@ -51,12 +51,22 @@ class data extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'cmid' => new external_value(PARAM_INT, 'Course module id'),
-            'action' => new external_value(PARAM_ALPHA,
-                'load, save, list, add, remove, people, forme, personload, personsave, personall or grade'),
-            'value' => new external_value(PARAM_RAW, 'JSON for save, add, personsave and grade, entry id for remove',
-                VALUE_DEFAULT, ''),
-            'userid' => new external_value(PARAM_INT, 'Person for personload, personsave and grade (0 = oneself)',
-                VALUE_DEFAULT, 0),
+            'action' => new external_value(
+                PARAM_ALPHA,
+                'load, save, list, add, remove, people, forme, personload, personsave, personall or grade'
+            ),
+            'value' => new external_value(
+                PARAM_RAW,
+                'JSON for save, add, personsave and grade, entry id for remove',
+                VALUE_DEFAULT,
+                ''
+            ),
+            'userid' => new external_value(
+                PARAM_INT,
+                'Person for personload, personsave and grade (0 = oneself)',
+                VALUE_DEFAULT,
+                0
+            ),
         ]);
     }
 
@@ -71,8 +81,10 @@ class data extends external_api {
      */
     public static function execute(int $cmid, string $action, string $value = '', int $userid = 0): array {
         global $DB, $USER;
-        $params = self::validate_parameters(self::execute_parameters(),
-            ['cmid' => $cmid, 'action' => $action, 'value' => $value, 'userid' => $userid]);
+        $params = self::validate_parameters(
+            self::execute_parameters(),
+            ['cmid' => $cmid, 'action' => $action, 'value' => $value, 'userid' => $userid]
+        );
         $cm = get_coursemodule_from_id('fredkitouring', $params['cmid'], 0, false, MUST_EXIST);
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
@@ -85,8 +97,13 @@ class data extends external_api {
         if ($fortrainer) {
             // Data for other persons: only trainers, only for participants they see.
             require_capability('mod/fredkitouring:manage', $context);
-            if ($action !== 'personall' && !\mod_fredkitouring\participants::allowed(
-                    \context_course::instance($cm->course), \cm_info::create($cm), $target)) {
+            if (
+                $action !== 'personall' && !\mod_fredkitouring\participants::allowed(
+                    \context_course::instance($cm->course),
+                    \cm_info::create($cm),
+                    $target
+                )
+            ) {
                 throw new \invalid_parameter_exception('Unknown participant.');
             }
         } else if ($action !== 'list' && $action !== 'people') {
@@ -117,7 +134,10 @@ class data extends external_api {
 
             case 'people':
                 return ['result' => json_encode(\mod_fredkitouring\participants::list(
-                    \context_course::instance($cm->course), \cm_info::create($cm), $manager), JSON_UNESCAPED_UNICODE)];
+                    \context_course::instance($cm->course),
+                    \cm_info::create($cm),
+                    $manager
+                ), JSON_UNESCAPED_UNICODE)];
 
             case 'forme':
                 $data = $DB->get_field('fredkitouring_person', 'data', ['fredkitouring' => $id, 'userid' => $USER->id]);
@@ -133,11 +153,20 @@ class data extends external_api {
                 return ['result' => 'true'];
 
             case 'personall':
-                $allowed = \mod_fredkitouring\participants::users(\context_course::instance($cm->course),
-                    \cm_info::create($cm));
+                $allowed = \mod_fredkitouring\participants::users(
+                    \context_course::instance($cm->course),
+                    \cm_info::create($cm)
+                );
                 $all = new \stdClass();
-                foreach ($DB->get_records_select('fredkitouring_person', 'fredkitouring = ? AND data IS NOT NULL', [$id],
-                        '', 'id, userid, data') as $record) {
+                foreach (
+                    $DB->get_records_select(
+                        'fredkitouring_person',
+                        'fredkitouring = ? AND data IS NOT NULL',
+                        [$id],
+                        '',
+                        'id, userid, data'
+                    ) as $record
+                ) {
                     if (isset($allowed[$record->userid])) {
                         $all->{$record->userid} = json_decode($record->data);
                     }
@@ -155,8 +184,10 @@ class data extends external_api {
                 }
                 $entry = (object)['fredkitouring' => $id, 'userid' => $USER->id, 'data' => $json, 'timecreated' => time()];
                 $entry->id = $DB->insert_record('fredkitouring_entry', $entry);
-                return ['result' => json_encode(self::export($entry, (int)$USER->id, $USER->firstname),
-                    JSON_UNESCAPED_UNICODE)];
+                return ['result' => json_encode(
+                    self::export($entry, (int)$USER->id, $USER->firstname),
+                    JSON_UNESCAPED_UNICODE
+                )];
 
             case 'remove':
                 $entry = $DB->get_record('fredkitouring_entry', ['id' => (int)$params['value'], 'fredkitouring' => $id]);

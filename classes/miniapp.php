@@ -35,7 +35,6 @@ use moodle_exception;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class miniapp {
-
     /** @var int Largest accepted page in bytes. */
     const MAXBYTES = 300000;
 
@@ -71,8 +70,13 @@ class miniapp {
      * @param string $document Text of an uploaded document, may be empty.
      * @return array [html, images] with the newly drawn pictures [{name, alt, data}].
      */
-    public static function create_full(string $idea, string $lang, array $uploaded = [], bool $draw = true,
-            string $document = ''): array {
+    public static function create_full(
+        string $idea,
+        string $lang,
+        array $uploaded = [],
+        bool $draw = true,
+        string $document = ''
+    ): array {
         $draw = $draw && (images::can_generate() || images::can_search());
         $data = self::plan($idea, $lang, $document, $uploaded, $draw);
         $drawn = [];
@@ -87,8 +91,10 @@ class miniapp {
             $found = array_column($drawn, 'name');
             // Items that point to a picture that could not be found show none; items that were only a picture go.
             foreach ($data['items'] as $i => $item) {
-                if (is_array($item) && isset($item['image']) && !in_array($item['image'], $found)
-                        && !in_array($item['image'], array_column($uploaded, 'name'))) {
+                if (
+                    is_array($item) && isset($item['image']) && !in_array($item['image'], $found)
+                        && !in_array($item['image'], array_column($uploaded, 'name'))
+                ) {
                     unset($data['items'][$i]['image']);
                     if (!self::has_text($data['items'][$i])) {
                         unset($data['items'][$i]);
@@ -108,25 +114,45 @@ class miniapp {
         $html = self::build($idea, $lang, $data);
         if (strpos($html, 'TOURING_DATA') === false) {
             // The page must render its content from the data; ask once more.
-            $html = self::build($idea, $lang, $data,
-                'Your last answer did not read window.TOURING_DATA. Render ALL content from DATA = window.TOURING_DATA.');
+            $html = self::build(
+                $idea,
+                $lang,
+                $data,
+                'Your last answer did not read window.TOURING_DATA. Render ALL content from DATA = window.TOURING_DATA.'
+            );
         }
-        if (preg_match('~checkliste|checklist|to-?do|abhak|aufgabenliste~iu', $idea)
-                && strpos($html, 'Touring.ui.checklist') === false) {
-            $html = self::build($idea, $lang, $data,
-                'Your last answer built its own checklist. Use Touring.ui.checklist(element, DATA.items) instead.');
+        if (
+            preg_match('~checkliste|checklist|to-?do|abhak|aufgabenliste~iu', $idea)
+                && strpos($html, 'Touring.ui.checklist') === false
+        ) {
+            $html = self::build(
+                $idea,
+                $lang,
+                $data,
+                'Your last answer built its own checklist. Use Touring.ui.checklist(element, DATA.items) instead.'
+            );
         }
         if (preg_match('~karteikart|lernkart|flash ?card|vokabelkart~iu', $idea) && strpos($html, 'Touring.ui.cards') === false) {
             // Flash cards always use the ready-made part (it has a back side, turning and storing).
-            $html = self::build($idea, $lang, $data,
-                'Your last answer built its own flash cards. Use Touring.ui.cards(element, DATA.items) instead.');
+            $html = self::build(
+                $idea,
+                $lang,
+                $data,
+                'Your last answer built its own flash cards. Use Touring.ui.cards(element, DATA.items) instead.'
+            );
         }
-        if (self::wants_people($idea) && strpos($html, 'Touring.people') === false
-                && strpos($html, 'Touring.ui.wheel') === false) {
+        if (
+            self::wants_people($idea) && strpos($html, 'Touring.people') === false
+                && strpos($html, 'Touring.ui.wheel') === false
+        ) {
             // Names of the course must come from Moodle, never from the model.
-            $html = self::build($idea, $lang, $data,
+            $html = self::build(
+                $idea,
+                $lang,
+                $data,
                 'Your last answer used made-up names. This function picks or lists PEOPLE of the course: use '
-                . 'Touring.ui.wheel(element, null, {...}) for a wheel or Touring.people() for lists. Never write names.');
+                . 'Touring.ui.wheel(element, null, {...}) for a wheel or Touring.people() for lists. Never write names.'
+            );
         }
         return ['html' => self::with_data(self::clean($html), $data), 'images' => $drawn, 'note' => $note];
     }
@@ -225,8 +251,13 @@ class miniapp {
      * @param array|null $pictures Pictures of the wish, null to keep them as they are.
      * @return string
      */
-    public static function change(string $current, string $change, string $lang, string $document = '',
-            ?array $pictures = null): string {
+    public static function change(
+        string $current,
+        string $change,
+        string $lang,
+        string $document = '',
+        ?array $pictures = null
+    ): string {
         $message = self::rules() . "\n\nLanguage of all texts: {$lang}\n\n"
             . ($pictures !== null ? self::pictures_note($pictures) . "\n\n" : '')
             . "Here is the current mini-app. Its content is in the script with id=\"touring-data\" (window.TOURING_DATA).\n"
@@ -280,8 +311,13 @@ class miniapp {
      * @param bool $draw Whether pictures may be drawn by the image model.
      * @return array
      */
-    public static function plan(string $idea, string $lang, string $document = '', array $uploaded = [],
-            bool $draw = false): array {
+    public static function plan(
+        string $idea,
+        string $lang,
+        string $document = '',
+        array $uploaded = [],
+        bool $draw = false
+    ): array {
         $wanted = self::wanted_count($idea);
         $message = self::plan_prompt() . "\n\nLanguage of all texts: {$lang}\n\n";
         if ($uploaded) {
@@ -350,8 +386,13 @@ class miniapp {
      * @return int 0 if none.
      */
     public static function wanted_count(string $idea): int {
-        if (preg_match('~\b([2-9]|[1-9]\d)\s*(?!%|min|minuten|minutes|sek|sec|tage?|days?|jahre?|years?|uhr)\p{L}~iu',
-                $idea, $m)) {
+        if (
+            preg_match(
+                '~\b([2-9]|[1-9]\d)\s*(?!%|min|minuten|minutes|sek|sec|tage?|days?|jahre?|years?|uhr)\p{L}~iu',
+                $idea,
+                $m
+            )
+        ) {
             return (int)$m[1];
         }
         return 0;
@@ -374,7 +415,7 @@ class miniapp {
         if (!is_array($items)) {
             $items = [];
         }
-        $items = array_map(function($item) {
+        $items = array_map(function ($item) {
             // Unwrap items that are wrapped in one extra key.
             if (is_array($item) && count($item) === 1) {
                 $inner = reset($item);
@@ -419,8 +460,13 @@ class miniapp {
      * @return array|null
      */
     public static function data_of(string $html): ?array {
-        if (preg_match('~<script[^>]*id=["\']touring-data["\'][^>]*>\s*window\.TOURING_DATA\s*=\s*(.*?);?\s*</script>~is',
-                $html, $m)) {
+        if (
+            preg_match(
+                '~<script[^>]*id=["\']touring-data["\'][^>]*>\s*window\.TOURING_DATA\s*=\s*(.*?);?\s*</script>~is',
+                $html,
+                $m
+            )
+        ) {
             $data = json_decode($m[1], true);
             return is_array($data) ? $data : null;
         }
@@ -537,33 +583,42 @@ class miniapp {
      * @return string
      */
     public static function theme(string $html): string {
-        $fix = function(string $css): string {
+        $fix = function (string $css): string {
             $css = preg_replace('~@import[^;]+;~i', '', $css);
             // The kit's own variables are never redefined by a page.
-            $css = preg_replace('~--fk-(?:accent-2|accent|ink|muted|tint|line|good-tint|good|bad-tint|bad|radius)\s*:[^;}]+;?~i',
-                '', $css);
+            $css = preg_replace(
+                '~--fk-(?:accent-2|accent|ink|muted|tint|line|good-tint|good|bad-tint|bad|radius)\s*:[^;}]+;?~i',
+                '',
+                $css
+            );
             $css = preg_replace('~font-family\s*:[^;}"]+;?~i', '', $css);
             // Colours in a gradient (wheels, bars, charts) get distinct theme shades in order of appearance.
-            $css = preg_replace_callback('~(?:repeating-)?(?:linear|radial|conic)-gradient\((?:[^()]|\([^()]*\))*\)~i',
-                function($g) {
+            $css = preg_replace_callback(
+                '~(?:repeating-)?(?:linear|radial|conic)-gradient\((?:[^()]|\([^()]*\))*\)~i',
+                function ($g) {
                     $seen = [];
-                    return preg_replace_callback(self::COLOUR, function($c) use (&$seen) {
+                    return preg_replace_callback(self::COLOUR, function ($c) use (&$seen) {
                         $key = strtolower($c[0]);
                         if (!isset($seen[$key])) {
                             $seen[$key] = 'var(--fk-c' . (count($seen) % 6 + 1) . ')';
                         }
                         return $seen[$key];
                     }, $g[0]);
-                }, $css);
-            return preg_replace_callback(self::COLOUR,
-                function($m) {
+                },
+                $css
+            );
+            return preg_replace_callback(
+                self::COLOUR,
+                function ($m) {
                     return self::kit_colour($m[0]);
-                }, $css);
+                },
+                $css
+            );
         };
-        $html = preg_replace_callback('~(<style\b[^>]*>)(.*?)(</style>)~is', function($m) use ($fix) {
+        $html = preg_replace_callback('~(<style\b[^>]*>)(.*?)(</style>)~is', function ($m) use ($fix) {
             return $m[1] . $fix($m[2]) . $m[3];
         }, $html);
-        return preg_replace_callback('~(\sstyle\s*=\s*")([^"]*)(")~i', function($m) use ($fix) {
+        return preg_replace_callback('~(\sstyle\s*=\s*")([^"]*)(")~i', function ($m) use ($fix) {
             return $m[1] . $fix($m[2]) . $m[3];
         }, $html);
     }

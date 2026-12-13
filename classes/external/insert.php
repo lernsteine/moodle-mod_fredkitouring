@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_fredkitouring\external;
 
 use core_external\external_api;
@@ -31,7 +32,6 @@ use mod_fredkitouring\miniapp;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class insert extends external_api {
-
     /**
      * Parameters.
      *
@@ -66,8 +66,15 @@ class insert extends external_api {
      * @param array $images Pictures.
      * @return array
      */
-    public static function execute(int $courseid, int $section = 0, string $name = '', string $html = '',
-            string $wish = '', int $cmid = 0, array $images = []): array {
+    public static function execute(
+        int $courseid,
+        int $section = 0,
+        string $name = '',
+        string $html = '',
+        string $wish = '',
+        int $cmid = 0,
+        array $images = []
+    ): array {
         global $CFG, $DB;
         require_once($CFG->dirroot . '/course/modlib.php');
         require_once($CFG->dirroot . '/mod/fredkitouring/lib.php');

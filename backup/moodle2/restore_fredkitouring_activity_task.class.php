@@ -30,7 +30,6 @@ require_once($CFG->dirroot . '/mod/fredkitouring/backup/moodle2/restore_fredkito
  * Restore task.
  */
 class restore_fredkitouring_activity_task extends restore_activity_task {
-
     /**
      * No specific settings.
      */

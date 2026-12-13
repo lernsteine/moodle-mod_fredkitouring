@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace mod_fredkitouring;
 
 /**
@@ -26,7 +27,6 @@ namespace mod_fredkitouring;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class participants {
-
     /** @var int Most people returned. */
     const MAX = 300;
 
@@ -58,8 +58,18 @@ class participants {
         $fields = 'u.id, u.firstname, u.lastname';
         $users = [];
         foreach ((array)$groupid as $gid) {
-            foreach (get_enrolled_users($context, 'mod/fredkitouring:play', $gid, $fields, 'u.firstname, u.lastname',
-                    0, self::MAX, true) as $user) {
+            foreach (
+                get_enrolled_users(
+                    $context,
+                    'mod/fredkitouring:play',
+                    $gid,
+                    $fields,
+                    'u.firstname, u.lastname',
+                    0,
+                    self::MAX,
+                    true
+                ) as $user
+            ) {
                 $users[$user->id] = $user;
             }
         }
@@ -108,7 +118,7 @@ class participants {
             }
             $out[] = $person;
         }
-        usort($out, function($a, $b) {
+        usort($out, function ($a, $b) {
             return strcoll($a['name'], $b['name']);
         });
         return $out;

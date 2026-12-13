@@ -384,10 +384,12 @@ class document {
             }
             $docs[] = $doc;
         }
-        $words = array_values(array_filter(preg_split('~[^\p{L}\p{N}]+~u', \core_text::strtolower($wish)),
-            function($w) {
+        $words = array_values(array_filter(
+            preg_split('~[^\p{L}\p{N}]+~u', \core_text::strtolower($wish)),
+            function ($w) {
                 return \core_text::strlen($w) >= 4;
-            }));
+            }
+        ));
         $share = (int)floor($budget / count($docs));
         $parts = [];
         foreach ($docs as $doc) {

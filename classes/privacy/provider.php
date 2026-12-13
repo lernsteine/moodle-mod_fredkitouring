@@ -31,11 +31,7 @@ use core_privacy\local\request\writer;
  * @copyright  2026 LERNSTEINE
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements
-    \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\plugin\provider,
-    \core_privacy\local\request\core_userlist_provider {
-
+class provider implements \core_privacy\local\metadata\provider, \core_privacy\local\request\core_userlist_provider, \core_privacy\local\request\plugin\provider {
     /** @var string[] Tables with data of people. */
     const TABLES = ['fredkitouring_response', 'fredkitouring_entry', 'fredkitouring_person'];
 
@@ -93,11 +89,15 @@ class provider implements
     public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new contextlist();
         foreach (self::TABLES as $table) {
-            $contextlist->add_from_sql('SELECT ctx.id ' . self::join($table) . ' WHERE r.userid = :userid',
-                ['level' => CONTEXT_MODULE, 'userid' => $userid]);
+            $contextlist->add_from_sql(
+                'SELECT ctx.id ' . self::join($table) . ' WHERE r.userid = :userid',
+                ['level' => CONTEXT_MODULE, 'userid' => $userid]
+            );
         }
-        $contextlist->add_from_sql('SELECT ctx.id ' . self::join('fredkitouring_person') . ' WHERE r.authorid = :userid',
-            ['level' => CONTEXT_MODULE, 'userid' => $userid]);
+        $contextlist->add_from_sql(
+            'SELECT ctx.id ' . self::join('fredkitouring_person') . ' WHERE r.authorid = :userid',
+            ['level' => CONTEXT_MODULE, 'userid' => $userid]
+        );
         return $contextlist;
     }
 
@@ -112,8 +112,11 @@ class provider implements
             return;
         }
         foreach (self::TABLES as $table) {
-            $userlist->add_from_sql('userid', 'SELECT r.userid ' . self::join($table) . ' WHERE ctx.id = :ctxid',
-                ['level' => CONTEXT_MODULE, 'ctxid' => $context->id]);
+            $userlist->add_from_sql(
+                'userid',
+                'SELECT r.userid ' . self::join($table) . ' WHERE ctx.id = :ctxid',
+                ['level' => CONTEXT_MODULE, 'ctxid' => $context->id]
+            );
         }
         $userlist->add_from_sql('authorid', 'SELECT r.authorid ' . self::join('fredkitouring_person') .
             ' WHERE ctx.id = :ctxid AND r.authorid > 0', ['level' => CONTEXT_MODULE, 'ctxid' => $context->id]);
@@ -133,8 +136,11 @@ class provider implements
                 continue;
             }
             $own = $DB->get_record('fredkitouring_response', ['fredkitouring' => $cm->instance, 'userid' => $userid]);
-            $entries = $DB->get_records('fredkitouring_entry', ['fredkitouring' => $cm->instance, 'userid' => $userid],
-                'timecreated');
+            $entries = $DB->get_records(
+                'fredkitouring_entry',
+                ['fredkitouring' => $cm->instance, 'userid' => $userid],
+                'timecreated'
+            );
             $person = $DB->get_record('fredkitouring_person', ['fredkitouring' => $cm->instance, 'userid' => $userid]);
             if ($person) {
                 writer::with_context($context)->export_data([get_string('privacy:person', 'mod_fredkitouring')], (object)[
@@ -149,7 +155,7 @@ class provider implements
             $export = (object)[
                 'owndata' => $own ? json_decode((string)$own->data) : null,
                 'timemodified' => $own ? transform::datetime($own->timemodified) : null,
-                'entries' => array_values(array_map(function($e) {
+                'entries' => array_values(array_map(function ($e) {
                     return ['data' => json_decode($e->data), 'timecreated' => transform::datetime($e->timecreated)];
                 }, $entries)),
             ];
@@ -185,8 +191,12 @@ class provider implements
                     $DB->delete_records($table, ['fredkitouring' => $cm->instance, 'userid' => $userid]);
                 }
                 // What the person stored for others belongs to them; only the author is removed.
-                $DB->set_field('fredkitouring_person', 'authorid', 0,
-                    ['fredkitouring' => $cm->instance, 'authorid' => $userid]);
+                $DB->set_field(
+                    'fredkitouring_person',
+                    'authorid',
+                    0,
+                    ['fredkitouring' => $cm->instance, 'authorid' => $userid]
+                );
             }
         }
     }

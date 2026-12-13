@@ -208,8 +208,16 @@ function fredkitouring_grade_item_delete($instance) {
         return GRADE_UPDATE_OK;
     }
     require_once($CFG->libdir . '/gradelib.php');
-    return grade_update('mod/fredkitouring', $instance->course, 'mod', 'fredkitouring', $instance->id, 0, null,
-        ['deleted' => 1]);
+    return grade_update(
+        'mod/fredkitouring',
+        $instance->course,
+        'mod',
+        'fredkitouring',
+        $instance->id,
+        0,
+        null,
+        ['deleted' => 1]
+    );
 }
 
 /**
@@ -334,8 +342,10 @@ function fredkitouring_cm_info_view(cm_info $cm) {
     $manager = has_capability('mod/fredkitouring:manage', $context);
     if ($instance->buildingblock !== 'app' || trim((string)$instance->content) === '') {
         // Building blocks of version 0.6 are no longer shown.
-        $cm->set_content($manager ? html_writer::div(get_string('unsupported', 'mod_fredkitouring'),
-            'alert alert-info') : '', true);
+        $cm->set_content($manager ? html_writer::div(
+            get_string('unsupported', 'mod_fredkitouring'),
+            'alert alert-info'
+        ) : '', true);
         return;
     }
     $canplay = isloggedin() && !isguestuser() && has_capability('mod/fredkitouring:play', $context);
@@ -351,10 +361,12 @@ function fredkitouring_cm_info_view(cm_info $cm) {
         'courseid' => $cm->course,
         'pagejson' => json_encode($page, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
         'credits' => \mod_fredkitouring\images::credits_html($stored),
-        'imagesjson' => json_encode(array_map(function($p) {
-            return ['name' => $p['name'], 'url' => $p['url']];
-        }, $stored),
-            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES),
+        'imagesjson' => json_encode(
+            array_map(function ($p) {
+                return ['name' => $p['name'], 'url' => $p['url']];
+            }, $stored),
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES
+        ),
         'storedjson' => ($manager && $PAGE->user_is_editing())
             ? json_encode($instance->content, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : '',
     ]), true);
@@ -376,8 +388,11 @@ function fredkitouring_reset_userdata($data) {
     $status = [];
     if (!empty($data->reset_fredkitouring)) {
         foreach (['fredkitouring_response', 'fredkitouring_entry', 'fredkitouring_person'] as $table) {
-            $DB->delete_records_select($table,
-                'fredkitouring IN (SELECT id FROM {fredkitouring} WHERE course = ?)', [$data->courseid]);
+            $DB->delete_records_select(
+                $table,
+                'fredkitouring IN (SELECT id FROM {fredkitouring} WHERE course = ?)',
+                [$data->courseid]
+            );
         }
         if (empty($data->reset_gradebook_grades)) {
             fredkitouring_reset_gradebook($data->courseid);

@@ -24,7 +24,6 @@ namespace mod_fredkitouring;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class hook_callbacks {
-
     /**
      * Before the footer: on a course page in editing mode, load the wish bar.
      *
@@ -43,8 +42,10 @@ class hook_callbacks {
             return;
         }
         $context = \context_course::instance($course->id);
-        if (!has_capability('moodle/course:manageactivities', $context)
-                || !has_capability('mod/fredkitouring:addinstance', $context)) {
+        if (
+            !has_capability('moodle/course:manageactivities', $context)
+                || !has_capability('mod/fredkitouring:addinstance', $context)
+        ) {
             return;
         }
         global $USER;

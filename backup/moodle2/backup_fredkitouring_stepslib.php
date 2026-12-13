@@ -26,7 +26,6 @@
  * Backup structure step.
  */
 class backup_fredkitouring_activity_structure_step extends backup_activity_structure_step {
-
     /**
      * Define the structure.
      *
@@ -34,9 +33,12 @@ class backup_fredkitouring_activity_structure_step extends backup_activity_struc
      */
     protected function define_structure() {
         $userinfo = $this->get_setting_value('userinfo');
-        $touring = new backup_nested_element('fredkitouring', ['id'],
+        $touring = new backup_nested_element(
+            'fredkitouring',
+            ['id'],
             ['name', 'intro', 'introformat', 'buildingblock', 'wish', 'content', 'grade', 'gradeself', 'timecreated',
-                'timemodified']);
+            'timemodified']
+        );
         $responses = new backup_nested_element('responses');
         $response = new backup_nested_element('response', ['id'], ['userid', 'value', 'data', 'timemodified']);
         $entries = new backup_nested_element('entries');

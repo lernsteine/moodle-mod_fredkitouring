@@ -26,7 +26,6 @@
  * Restore structure step.
  */
 class restore_fredkitouring_activity_structure_step extends restore_activity_structure_step {
-
     /**
      * Paths to restore.
      *

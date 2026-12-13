@@ -26,7 +26,6 @@ namespace mod_fredkitouring;
  * @covers     \mod_fredkitouring\miniapp
  */
 final class miniapp_test extends \basic_testcase {
-
     /**
      * A small page that renders its content from the data.
      *
@@ -42,8 +41,10 @@ final class miniapp_test extends \basic_testcase {
      * Data is put into the page and read back; the title becomes the name.
      */
     public function test_data_and_title(): void {
-        $html = miniapp::with_data(miniapp::clean($this->page()),
-            ['title' => 'Glücksrad', 'intro' => '', 'items' => [], 'settings' => new \stdClass()]);
+        $html = miniapp::with_data(
+            miniapp::clean($this->page()),
+            ['title' => 'Glücksrad', 'intro' => '', 'items' => [], 'settings' => new \stdClass()]
+        );
         $this->assertSame('Glücksrad', miniapp::title($html));
         $this->assertSame('Glücksrad', miniapp::data_of($html)['title']);
     }
@@ -52,8 +53,10 @@ final class miniapp_test extends \basic_testcase {
      * The shown document carries the security policy, the bridge and the design kit.
      */
     public function test_document(): void {
-        $doc = miniapp::document(miniapp::with_data(miniapp::clean($this->page()),
-            ['title' => 'A', 'items' => [], 'settings' => new \stdClass()]));
+        $doc = miniapp::document(miniapp::with_data(
+            miniapp::clean($this->page()),
+            ['title' => 'A', 'items' => [], 'settings' => new \stdClass()]
+        ));
         $this->assertStringContainsString('Content-Security-Policy', $doc);
         $this->assertStringContainsString("connect-src 'none'", $doc);
         $this->assertStringContainsString('window.Touring', $doc);

@@ -30,7 +30,6 @@ require_once($CFG->dirroot . '/course/moodleform_mod.php');
  * Settings form.
  */
 class mod_fredkitouring_mod_form extends moodleform_mod {
-
     /**
      * Define the form.
      */
@@ -47,14 +46,22 @@ class mod_fredkitouring_mod_form extends moodleform_mod {
             $mform->addElement('static', 'noai', '', get_string('noai', 'mod_fredkitouring'));
         }
         if ($this->_instance) {
-            $mform->addElement('static', 'wishshown', get_string('wish', 'mod_fredkitouring'),
-                s($this->current->wish ?? ''));
+            $mform->addElement(
+                'static',
+                'wishshown',
+                get_string('wish', 'mod_fredkitouring'),
+                s($this->current->wish ?? '')
+            );
             $mform->addElement('textarea', 'change', get_string('change', 'mod_fredkitouring'), ['rows' => 4, 'cols' => 80]);
             $mform->setType('change', PARAM_TEXT);
             $mform->addHelpButton('change', 'change', 'mod_fredkitouring');
         } else {
-            $mform->addElement('textarea', 'wish', get_string('wish', 'mod_fredkitouring'),
-                ['rows' => 5, 'cols' => 80, 'placeholder' => get_string('wishplaceholder', 'mod_fredkitouring')]);
+            $mform->addElement(
+                'textarea',
+                'wish',
+                get_string('wish', 'mod_fredkitouring'),
+                ['rows' => 5, 'cols' => 80, 'placeholder' => get_string('wishplaceholder', 'mod_fredkitouring')]
+            );
             $mform->setType('wish', PARAM_TEXT);
             $mform->addHelpButton('wish', 'wish', 'mod_fredkitouring');
             if (\mod_fredkitouring\ai::available()) {

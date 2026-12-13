@@ -30,7 +30,6 @@ use moodle_exception;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class images {
-
     /** @var int Most pictures per wish. */
     const MAX = 8;
 
@@ -109,7 +108,7 @@ class images {
             }
         }
         $candidates = self::rank($candidates);
-        $candidates = array_values(array_filter($candidates, function($c) {
+        $candidates = array_values(array_filter($candidates, function ($c) {
             return !in_array($c['url'], self::$used, true);
         }));
         foreach (array_slice($candidates, 0, 4) as $candidate) {
@@ -204,7 +203,7 @@ class images {
             $c['score'] = $score - $i * 0.15;
         }
         unset($c);
-        usort($candidates, function($a, $b) {
+        usort($candidates, function ($a, $b) {
             return $b['score'] <=> $a['score'];
         });
         return $candidates;
@@ -224,7 +223,7 @@ class images {
             'iiextmetadatafilter' => 'License|LicenseShortName|LicenseUrl|Artist|ObjectName',
         ]);
         $pages = (array)($data['query']['pages'] ?? []);
-        usort($pages, function($a, $b) {
+        usort($pages, function ($a, $b) {
             return ($a['index'] ?? 0) <=> ($b['index'] ?? 0);
         });
         $out = [];
@@ -234,7 +233,7 @@ class images {
                 continue;
             }
             $meta = $info['extmetadata'] ?? [];
-            $value = function($key) use ($meta) {
+            $value = function ($key) use ($meta) {
                 return trim(html_entity_decode(strip_tags((string)($meta[$key]['value'] ?? '')), ENT_QUOTES, 'UTF-8'));
             };
             $license = strtolower($value('License'));
@@ -274,8 +273,12 @@ class images {
         $body = $curl->get($url, $params);
         $info = $curl->get_info();
         if ($curl->get_errno() || (int)($info['http_code'] ?? 0) !== 200) {
-            throw new moodle_exception('error:imagesearch', 'mod_fredkitouring', '',
-                trim((string)$curl->error) ?: 'HTTP ' . (int)($info['http_code'] ?? 0));
+            throw new moodle_exception(
+                'error:imagesearch',
+                'mod_fredkitouring',
+                '',
+                trim((string)$curl->error) ?: 'HTTP ' . (int)($info['http_code'] ?? 0)
+            );
         }
         $data = json_decode((string)$body, true);
         return is_array($data) ? $data : [];
@@ -328,16 +331,25 @@ class images {
             }
             $title = s($c['title'] ?? '') ?: '?';
             if (!empty($c['source'])) {
-                $title = \html_writer::link(clean_param($c['source'], PARAM_URL), $title,
-                    ['target' => '_blank', 'rel' => 'noopener']);
+                $title = \html_writer::link(
+                    clean_param($c['source'], PARAM_URL),
+                    $title,
+                    ['target' => '_blank', 'rel' => 'noopener']
+                );
             }
             $license = s($c['license'] ?? '');
             if (!empty($c['licenseurl'])) {
-                $license = \html_writer::link(clean_param($c['licenseurl'], PARAM_URL), $license,
-                    ['target' => '_blank', 'rel' => 'noopener']);
+                $license = \html_writer::link(
+                    clean_param($c['licenseurl'], PARAM_URL),
+                    $license,
+                    ['target' => '_blank', 'rel' => 'noopener']
+                );
             }
-            $lines[] = get_string('imagecredit', 'mod_fredkitouring',
-                (object)['title' => $title, 'creator' => s($c['creator'] ?? '') ?: '?', 'license' => $license]);
+            $lines[] = get_string(
+                'imagecredit',
+                'mod_fredkitouring',
+                (object)['title' => $title, 'creator' => s($c['creator'] ?? '') ?: '?', 'license' => $license]
+            );
         }
         if (!$lines) {
             return '';
@@ -409,7 +421,7 @@ class images {
      */
     public static function described(array $list): array {
         // Credits are kept with the files and shown by Touring itself, never by the built page.
-        return array_values(array_map(function($image) {
+        return array_values(array_map(function ($image) {
             return ['name' => $image['name'], 'alt' => $image['alt']];
         }, $list));
     }
@@ -603,8 +615,14 @@ class images {
         foreach ($fs->get_area_files($context->id, 'mod_fredkitouring', 'image', 0, 'filename', false) as $file) {
             $out[] = [
                 'name' => pathinfo($file->get_filename(), PATHINFO_FILENAME),
-                'url' => \moodle_url::make_pluginfile_url($context->id, 'mod_fredkitouring', 'image', 0, '/',
-                    $file->get_filename())->out(false),
+                'url' => \moodle_url::make_pluginfile_url(
+                    $context->id,
+                    'mod_fredkitouring',
+                    'image',
+                    0,
+                    '/',
+                    $file->get_filename()
+                )->out(false),
                 'credit' => self::clean_credit((string)$file->get_source()),
             ];
         }

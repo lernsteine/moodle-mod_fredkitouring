@@ -24,7 +24,6 @@ namespace mod_fredkitouring;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class json_helper {
-
     /**
      * The first JSON object in a text (removes code fences and text around it).
      *

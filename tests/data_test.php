@@ -30,7 +30,6 @@ use mod_fredkitouring\external\data;
  * @covers     ::fredkitouring_update_grades
  */
 final class data_test extends \advanced_testcase {
-
     /**
      * Own data, shared entries and who may remove them.
      */

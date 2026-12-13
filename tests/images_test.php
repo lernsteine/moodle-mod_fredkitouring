@@ -26,7 +26,6 @@ namespace mod_fredkitouring;
  * @covers     \mod_fredkitouring\images
  */
 final class images_test extends \advanced_testcase {
-
     /**
      * A tiny PNG as data URL.
      *

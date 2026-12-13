@@ -30,7 +30,6 @@ use mod_fredkitouring\external\data;
  * @covers     \mod_fredkitouring\privacy\provider
  */
 final class provider_test extends \core_privacy\tests\provider_testcase {
-
     /**
      * Export and delete the data of one person.
      */

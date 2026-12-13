@@ -81,8 +81,10 @@ function xmldb_fredkitouring_upgrade($oldversion) {
         $default = new xmldb_field('buildingblock', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, 'app', 'introformat');
         $dbman->change_field_default($main, $default);
         // Progress of the fixed building blocks of 0.6 does not fit built pages.
-        $DB->delete_records_select('fredkitouring_response',
-            "fredkitouring IN (SELECT id FROM {fredkitouring} WHERE buildingblock <> 'app')");
+        $DB->delete_records_select(
+            'fredkitouring_response',
+            "fredkitouring IN (SELECT id FROM {fredkitouring} WHERE buildingblock <> 'app')"
+        );
         upgrade_mod_savepoint(true, 2026121100, 'fredkitouring');
     }
     if ($oldversion < 2026121300) {

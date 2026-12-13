@@ -43,8 +43,11 @@ if (!$instances) {
 $table = new html_table();
 $table->head = [get_string('name')];
 foreach ($instances as $instance) {
-    $link = html_writer::link(new moodle_url('/mod/fredkitouring/view.php', ['id' => $instance->coursemodule]),
-        format_string($instance->name), $instance->visible ? [] : ['class' => 'dimmed']);
+    $link = html_writer::link(
+        new moodle_url('/mod/fredkitouring/view.php', ['id' => $instance->coursemodule]),
+        format_string($instance->name),
+        $instance->visible ? [] : ['class' => 'dimmed']
+    );
     $table->data[] = [$link];
 }
 echo html_writer::table($table);

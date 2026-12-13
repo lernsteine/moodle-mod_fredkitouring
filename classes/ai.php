@@ -29,7 +29,6 @@ use moodle_exception;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ai {
-
     /**
      * Whether a FredKI endpoint is configured.
      *
@@ -79,8 +78,12 @@ class ai {
         ]);
         $info = $curl->get_info();
         if ($curl->get_errno() || empty($info['http_code']) || $info['http_code'] >= 400) {
-            throw new moodle_exception('error:connection', 'mod_fredkitouring', '',
-                $curl->get_errno() ? $curl->error : ($info['http_code'] ?? '?'));
+            throw new moodle_exception(
+                'error:connection',
+                'mod_fredkitouring',
+                '',
+                $curl->get_errno() ? $curl->error : ($info['http_code'] ?? '?')
+            );
         }
         $decoded = json_decode($response, true);
         return (string)($decoded['choices'][0]['message']['content'] ?? '');
