@@ -1,0 +1,312 @@
+/* FredKI Touring: built wishes sit directly in the course section, without border. */
+.fkt-app {
+    width: 100%;
+}
+.fkt-frame {
+    display: block;
+    width: 100%;
+    height: 80px;
+    border: 0;
+    background: transparent;
+    color-scheme: normal;
+    overflow: hidden;
+}
+.fkt-credits {
+    margin-top: .15rem;
+    color: var(--bs-secondary-color, #6a737b);
+    font-size: .75rem;
+}
+.fkt-credits summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+}
+.fkt-credits summary::-webkit-details-marker {
+    display: none;
+}
+.fkt-credits summary::before {
+    content: "\24D8\00a0";
+}
+.fkt-app .fkt-edit {
+    margin-top: .25rem;
+}
+.fkt-edit-open {
+    padding-left: 0;
+}
+.fkt-edit-panel {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    max-width: 40rem;
+}
+.fkt-edit-panel[hidden] {
+    display: none;
+}
+.fkt-edit-row {
+    display: flex;
+    gap: .5rem;
+}
+.fkt-edit-row .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.fkt-edit-row .btn,
+.fkt-wish-change .btn,
+.fkt-wish-actions .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.fkt-app-error {
+    margin: .5rem 0 0;
+}
+
+/* The wish bar in editing mode. */
+.fkt-wish {
+    --fkt-primary: var(--bs-primary, var(--primary, #0f6cbf));
+    margin: .5rem 0 .25rem;
+}
+.fkt-wish-open {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.5rem;
+    padding: 0 .9rem;
+    border: 1px dashed var(--fkt-primary);
+    border-radius: .4rem;
+    background: color-mix(in srgb, var(--fkt-primary) 6%, #fff);
+    color: var(--fkt-primary);
+    font-weight: 600;
+    cursor: pointer;
+}
+.fkt-wish-panel {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    margin-top: .5rem;
+    padding: 1rem;
+    border: 2px solid var(--fkt-primary);
+    border-radius: .6rem;
+    background: #fff;
+}
+.fkt-wish-panel[hidden] {
+    display: none;
+}
+.fkt-wish-title {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    color: var(--fkt-primary);
+    font-weight: 700;
+}
+.fkt-wish-help {
+    margin: 0;
+    font-size: .9rem;
+}
+.fkt-chips,
+.fkt-wish-actions,
+.fkt-wish-change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.fkt-wish-change .form-control {
+    flex: 1 1 16rem;
+    width: auto;
+}
+.fkt-chips-label {
+    color: var(--bs-secondary-color, #6a737b);
+    font-size: .85rem;
+}
+.fkt-chip {
+    min-height: 2rem;
+    padding: 0 .8rem;
+    font-size: .85rem;
+    border: 1px solid var(--bs-border-color, #ced4da);
+    border-radius: 1.2rem;
+    background: #fff;
+    color: inherit;
+    cursor: pointer;
+}
+.fkt-chip[aria-pressed="true"] {
+    border-color: var(--fkt-primary);
+    background: color-mix(in srgb, var(--fkt-primary) 10%, #fff);
+    color: var(--fkt-primary);
+    font-weight: 600;
+}
+.fkt-wish-status {
+    margin: 0;
+    color: var(--fkt-primary);
+    font-weight: 600;
+}
+.fkt-wish-status:empty {
+    display: none;
+}
+.fkt-wish-result {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding: 1rem;
+    border-radius: .5rem;
+    background: var(--bs-light, var(--light, #f8f9fa));
+}
+.fkt-wish-result[hidden] {
+    display: none;
+}
+.fkt-wish-label {
+    margin: 0;
+    font-weight: 600;
+}
+.fkt-wish-note {
+    color: var(--bs-secondary-color, #6a737b);
+    font-size: .85rem;
+}
+.fkt-wish-status.is-busy::before {
+    content: "";
+    display: inline-block;
+    width: .9rem;
+    height: .9rem;
+    margin-right: .5rem;
+    vertical-align: -.1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: fkt-spin .8s linear infinite;
+}
+@keyframes fkt-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.fkt-wish-preview {
+    padding: .75rem 1rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .5rem;
+    background: #fff;
+}
+.fkt-pictures {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+.fkt-pictures-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.fkt-pictures-add {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    white-space: nowrap;
+}
+.fkt-pictures-note {
+    color: var(--bs-secondary-color, #6a737b);
+    font-size: .85rem;
+}
+.fkt-pictures-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: .5rem;
+}
+.fkt-pictures-list:empty {
+    display: none;
+}
+.fkt-picture {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+.fkt-picture img {
+    width: 100%;
+    height: 96px;
+    object-fit: cover;
+    border-radius: .375rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    background: #fff;
+}
+.fkt-picture-remove {
+    position: absolute;
+    top: .25rem;
+    right: .25rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .6);
+    color: #fff;
+    line-height: 1;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+.fkt-picture-tag {
+    position: absolute;
+    top: .25rem;
+    left: .25rem;
+    padding: 0 .4rem;
+    border-radius: .25rem;
+    background: rgba(255, 255, 255, .9);
+    font-size: .75rem;
+}
+.fkt-docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+.fkt-docs:empty {
+    display: none;
+}
+.fkt-doc {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    max-width: 100%;
+    padding: .25rem .35rem .25rem .7rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .375rem;
+    background: #fff;
+    font-size: .85rem;
+}
+.fkt-doc-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.fkt-doc-info {
+    color: var(--bs-secondary-color, #6a737b);
+    white-space: nowrap;
+}
+.fkt-doc.is-loading .fkt-doc-info::before {
+    content: "";
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    margin-right: .35rem;
+    vertical-align: -.05rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: fkt-spin .8s linear infinite;
+}
+.fkt-doc-remove {
+    border: 0;
+    background: none;
+    padding: 0 .3rem;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: inherit;
+    cursor: pointer;
+}
+.fkt-wish-panel.is-dropping {
+    outline: 2px dashed var(--bs-primary, var(--primary, #0f6cbf));
+    outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .fkt-wish-status.is-busy::before {
+        animation: none;
+    }
+}
