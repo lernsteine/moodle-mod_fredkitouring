@@ -194,6 +194,12 @@ function(Ajax, Notification, Str, App) {
                 doclist.appendChild(chip);
             });
         };
+        var checkUpload = function(r) {
+            if (r.error || !r.token) {
+                throw new Error(r.error || "Upload failed");
+            }
+            return r;
+        };
         var addDocuments = function(files) {
             Array.prototype.slice.call(files || [], 0, Math.max(0, 5 - documents.length)).forEach(function(file) {
                 var entry = {name: file.name, loading: true};
@@ -206,10 +212,7 @@ function(Ajax, Notification, Str, App) {
                 window.fetch(window.M.cfg.wwwroot + "/mod/fredkitouring/upload.php", {method: "POST", body: form,
                     credentials: "same-origin"}).then(function(r) {
                     return r.json();
-                }).then(function(r) {
-                    if (r.error || !r.token) {
-                        return Promise.reject(new Error(r.error || "Upload failed"));
-                    }
+                }).then(checkUpload).then(function(r) {
                     entry.loading = false;
                     entry.token = r.token;
                     entry.chars = r.chars;

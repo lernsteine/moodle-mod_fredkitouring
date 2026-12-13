@@ -31,7 +31,10 @@ use core_privacy\local\request\writer;
  * @copyright  2026 LERNSTEINE
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\provider, \core_privacy\local\request\core_userlist_provider, \core_privacy\local\request\plugin\provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /** @var string[] Tables with data of people. */
     const TABLES = ['fredkitouring_response', 'fredkitouring_entry', 'fredkitouring_person'];
 

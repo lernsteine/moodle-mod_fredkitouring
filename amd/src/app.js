@@ -234,9 +234,12 @@ define("mod_fredkitouring/app", ["core/ajax", "core/notification", "core/str"], 
      */
     var answer = function(f, type, data) {
         if (type === "people") {
-            var people = f.preview
-                ? (f.courseid ? call("mod_fredkitouring_people", {courseid: f.courseid}) : Promise.resolve({result: "[]"}))
-                : call("mod_fredkitouring_data", {cmid: f.cmid, action: "people", value: ""});
+            var people = Promise.resolve({result: "[]"});
+            if (!f.preview) {
+                people = call("mod_fredkitouring_data", {cmid: f.cmid, action: "people", value: ""});
+            } else if (f.courseid) {
+                people = call("mod_fredkitouring_people", {courseid: f.courseid});
+            }
             return people.then(function(r) {
                 return parse(r.result) || [];
             });
